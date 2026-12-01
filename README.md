@@ -1,8 +1,8 @@
 # WBS Travel Journal API (solution)
 
-Solution for the Travel Journal API authentication exercises at WBS Coding School. The API stores travel posts with Mongoose and handles sign-up, sign-in and sessions with [Better Auth](https://www.better-auth.com/docs), mounted at `/api/auth`.
+Solution for the Travel Journal API authentication and authorization exercises at WBS Coding School. The API stores travel posts with Mongoose and handles sign-up, sign-in and sessions with [Better Auth](https://www.better-auth.com/docs), mounted at `/api/auth`.
 
-The `authentication` branch holds the state after the authentication exercise: posts belong to their author and the write routes need a session.
+`main` holds the state after the authorization exercise: only the author of a post or an admin can update or delete it. The `authentication` branch holds the state after the authentication exercise, where any signed-in user can still change any post.
 
 ## Setup
 
@@ -31,10 +31,20 @@ The `authentication` branch holds the state after the authentication exercise: p
 | `GET`    | `/posts`                  | public, authors populated with their name   |
 | `GET`    | `/posts/:id`              | public                                      |
 | `POST`   | `/posts`                  | signed in; the author is the signed-in user |
-| `PUT`    | `/posts/:id`              | signed in                                   |
-| `DELETE` | `/posts/:id`              | signed in                                   |
+| `PUT`    | `/posts/:id`              | the post's author or an admin               |
+| `DELETE` | `/posts/:id`              | the post's author or an admin               |
 
 Better Auth rejects a `POST` to `/api/auth/*` that carries a cookie but no `Origin` header (`403 MISSING_OR_NULL_ORIGIN`). Browsers send the header on their own. In Postman or curl, add `Origin: http://localhost:8000` to those requests.
+
+## Make an admin
+
+Better Auth's admin plugin gives every new user the role `user`, and sign-up cannot set it. To make a user an admin, set `role` to `admin` on their document in the `user` collection, in MongoDB Compass or in mongosh:
+
+```js
+db.user.updateOne({ email: 'you@example.com' }, { $set: { role: 'admin' } });
+```
+
+The new role applies to the user's next request.
 
 ## Structure
 
@@ -42,9 +52,9 @@ Better Auth rejects a `POST` to `/api/auth/*` that carries a cookie but no `Orig
 src
 ├── app.ts                    # Entry point, mounts Better Auth and the routers
 ├── auth
-│   ├── auth.middleware.ts    # requireAuth
+│   ├── auth.middleware.ts    # requireAuth and authorize
 │   ├── auth.ts               # Better Auth instance
-│   └── express.d.ts          # Type of req.user
+│   └── express.d.ts          # Types of req.user and res.locals.post
 ├── config
 │   └── index.ts              # Validates environment variables (shared, #config)
 ├── db

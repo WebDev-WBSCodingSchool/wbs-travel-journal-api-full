@@ -34,14 +34,17 @@ export const getSinglePost: RequestHandler<IdParams, PostDTO> = async (req, res)
   res.send(post);
 };
 
-export const updatePost: RequestHandler<IdParams, PostDTO> = async (req, res) => {
+export const updatePost: RequestHandler<IdParams, PostDTO, PostInputDTO> = async (req, res) => {
   const {
     params: { id }
   } = req;
   if (!isValidObjectId(id)) throw new Error('Invalid id', { cause: { status: 400 } });
-  const updatedPost = await Post.findByIdAndUpdate(id, req.body, { returnDocument: 'after' });
-  if (!updatedPost) throw new Error(`Post with id of ${id} doesn't exist`, { cause: { status: 404 } });
-  res.json(updatedPost);
+  // authorize has already loaded the post for its author; admins skip that query
+  const post = res.locals.post ?? (await Post.findById(id));
+  if (!post) throw new Error(`Post with id of ${id} doesn't exist`, { cause: { status: 404 } });
+  post.set(req.body);
+  await post.save();
+  res.json(post);
 };
 
 export const deletePost: RequestHandler<IdParams, { message: string }> = async (req, res) => {
@@ -49,7 +52,8 @@ export const deletePost: RequestHandler<IdParams, { message: string }> = async (
     params: { id }
   } = req;
   if (!isValidObjectId(id)) throw new Error('Invalid id', { cause: { status: 400 } });
-  const deletedPost = await Post.findByIdAndDelete(id);
-  if (!deletedPost) throw new Error(`Post with id of ${id} doesn't exist`, { cause: { status: 404 } });
+  const post = res.locals.post ?? (await Post.findById(id));
+  if (!post) throw new Error(`Post with id of ${id} doesn't exist`, { cause: { status: 404 } });
+  await post.deleteOne();
   res.json({ message: `Post with id of ${id} was deleted` });
 };
