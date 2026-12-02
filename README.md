@@ -22,17 +22,19 @@ The `authentication` branch holds the state after the authentication exercise: p
 
 ## Endpoints
 
+Every route starts with `/api`, so the SPA reaches the whole API through one proxy rule in development and one rewrite rule in production.
+
 | Method   | Path                      | Access                                      |
 | -------- | ------------------------- | ------------------------------------------- |
 | `POST`   | `/api/auth/sign-up/email` | public, body `name`, `email`, `password`    |
 | `POST`   | `/api/auth/sign-in/email` | public, body `email`, `password`            |
 | `GET`    | `/api/auth/get-session`   | returns the session and user, or `null`     |
 | `POST`   | `/api/auth/sign-out`      | signed in                                   |
-| `GET`    | `/posts`                  | public, authors populated with their name   |
-| `GET`    | `/posts/:id`              | public                                      |
-| `POST`   | `/posts`                  | signed in; the author is the signed-in user |
-| `PUT`    | `/posts/:id`              | signed in                                   |
-| `DELETE` | `/posts/:id`              | signed in                                   |
+| `GET`    | `/api/posts`              | public, authors populated with their name   |
+| `GET`    | `/api/posts/:id`          | public                                      |
+| `POST`   | `/api/posts`              | signed in; the author is the signed-in user |
+| `PUT`    | `/api/posts/:id`          | signed in                                   |
+| `DELETE` | `/api/posts/:id`          | signed in                                   |
 
 Better Auth rejects a `POST` to `/api/auth/*` that carries a cookie but no `Origin` header (`403 MISSING_OR_NULL_ORIGIN`). Browsers send the header on their own. In Postman or curl, add `Origin: http://localhost:8000` to those requests.
 
