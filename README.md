@@ -12,6 +12,7 @@ Solution for the Travel Journal API authentication and authorization exercises a
   - `MONGO_URI` set to a MongoDB connection string
   - `BETTER_AUTH_SECRET` set to a random string of at least 32 characters, for example the output of `openssl rand -base64 32`
   - `BETTER_AUTH_URL` set to the URL of this API, `http://localhost:8000` locally
+  - `SPA_ORIGIN` only if your SPA does not run on the default `http://localhost:5173` (Better Auth trusts requests from this origin)
   - `DB_NAME` only if you want to override the default `travel-journal`
   - `PORT` only if you want to override the default `8000` (change `BETTER_AUTH_URL` to match)
 
@@ -22,17 +23,21 @@ Solution for the Travel Journal API authentication and authorization exercises a
 
 ## Endpoints
 
+Every route starts with `/api`, so the SPA reaches the whole API through one proxy rule in development and one rewrite rule in production.
+
 | Method   | Path                      | Access                                      |
 | -------- | ------------------------- | ------------------------------------------- |
 | `POST`   | `/api/auth/sign-up/email` | public, body `name`, `email`, `password`    |
 | `POST`   | `/api/auth/sign-in/email` | public, body `email`, `password`            |
 | `GET`    | `/api/auth/get-session`   | returns the session and user, or `null`     |
 | `POST`   | `/api/auth/sign-out`      | signed in                                   |
-| `GET`    | `/posts`                  | public, authors populated with their name   |
-| `GET`    | `/posts/:id`              | public                                      |
-| `POST`   | `/posts`                  | signed in; the author is the signed-in user |
-| `PUT`    | `/posts/:id`              | the post's author or an admin               |
-| `DELETE` | `/posts/:id`              | the post's author or an admin               |
+| `GET`    | `/api/posts`              | public, authors populated with their name   |
+| `GET`    | `/api/posts/:id`          | public                                      |
+| `POST`   | `/api/posts`              | signed in; the author is the signed-in user |
+| `PUT`    | `/api/posts/:id`          | the post's author or an admin               |
+| `DELETE` | `/api/posts/:id`          | the post's author or an admin               |
+
+Run it with the [Travel Journal SPA solution](https://github.com/WebDev-WBSCodingSchool/wbs-travel-journal-spa-full): start this API on port `8000`, then the SPA's development server, which forwards `/api` requests here. Behind the proxy the browser sends `Origin: http://localhost:5173`, which is why `SPA_ORIGIN` is in Better Auth's `trustedOrigins`.
 
 Better Auth rejects a `POST` to `/api/auth/*` that carries a cookie but no `Origin` header (`403 MISSING_OR_NULL_ORIGIN`). Browsers send the header on their own. In Postman or curl, add `Origin: http://localhost:8000` to those requests.
 
