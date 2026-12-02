@@ -15,7 +15,7 @@ app.use(cors({ origin: '*' }));
 app.all('/api/auth/*splat', toNodeHandler(auth));
 app.use(express.json());
 
-app.use('/posts', postRoutes);
+app.use('/api/posts', postRoutes);
 
 app.use('*splat', notFoundHandler);
 app.use(errorHandler);
