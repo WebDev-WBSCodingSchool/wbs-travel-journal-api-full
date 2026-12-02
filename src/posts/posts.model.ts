@@ -1,9 +1,10 @@
 import { model, Schema } from 'mongoose';
+import '../users/users.model.ts';
 
 const postSchema = new Schema(
   {
     title: { type: String, required: [true, 'Title is required'] },
-    author: { type: String, required: [true, 'Author is required'] },
+    author: { type: Schema.Types.ObjectId, ref: 'User', required: [true, 'Author is required'] },
     image: { type: String, required: [true, 'Cover image is required'] },
     content: { type: String, required: [true, 'Body is required'] }
   },
@@ -12,4 +13,4 @@ const postSchema = new Schema(
   }
 );
 
-export default model('Post', postSchema);
+export const Post = model('Post', postSchema);
