@@ -44,6 +44,8 @@ export const updatePost: RequestHandler<IdParams, PostDTO, PostInputDTO> = async
   if (!post) throw new Error(`Post with id of ${id} doesn't exist`, { cause: { status: 404 } });
   post.set(req.body);
   await post.save();
+  // Populate the author as the GET routes do, so clients can store the response as it is
+  await post.populate('author', 'name');
   res.json(post);
 };
 
