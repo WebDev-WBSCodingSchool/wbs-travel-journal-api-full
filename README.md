@@ -18,7 +18,7 @@ The `authentication` branch holds the state after the authentication exercise: p
 ## Commands
 
 - `npm run dev`: starts the development server with the variables from `.env.development.local`
-- `npm start`: builds and starts the production server with the variables from `.env.production.local`
+- `npm start`: starts the production server from `dist/` (run `npm run build` first) with the variables from `.env.production.local`
 
 ## Endpoints
 

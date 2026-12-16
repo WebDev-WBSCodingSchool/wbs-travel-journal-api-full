@@ -20,4 +20,7 @@ app.use('/api/posts', postRoutes);
 app.use('*splat', notFoundHandler);
 app.use(errorHandler);
 
-app.listen(PORT, () => console.log(`API Server listening on http://localhost:${PORT}`));
+app.listen(PORT, error => {
+  if (error) throw error;
+  console.log(`API Server listening on http://localhost:${PORT}`);
+});
